@@ -1,11 +1,1111 @@
+```html
 <!DOCTYPE html>
-<html>
+<html lang="ms">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELLARA — Sistem Akses &amp; Camera Gate v18</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0a0b10;
+      --bg-card: #12151f;
+      --bg-elevated: #161a26;
+      --border-crisp: #252b3b;
+      --cyan: #00e5ff;
+      --indigo: #6366f1;
+      --emerald: #16a34a;
+      --crimson: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-main);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Ambient glowing orbs behind auth card */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-cyan {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #00e5ff 0%, transparent 70%);
+      top: -80px;
+      left: -80px;
+    }
+    .orb-indigo {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+      bottom: -100px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+    .orb-crimson {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, #dc2626 0%, transparent 70%);
+      top: 40%;
+      left: 60%;
+      opacity: 0.12;
+      animation-delay: -3s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -22px) scale(1.08); }
+    }
+
+    /* Glass card */
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(18, 21, 31, 0.88) 0%, rgba(22, 26, 38, 0.78) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .dev-panel-card {
+      background: linear-gradient(180deg, rgba(24, 15, 20, 0.94) 0%, rgba(16, 18, 26, 0.96) 100%);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 32px rgba(220, 38, 38, 0.08);
+    }
+
+    /* Subtle grid background */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+
+    /* Form inputs */
+    .vellara-input {
+      width: 100%;
+      background-color: #0b0d14;
+      border: 1px solid #252b3b;
+      color: #f8fafc;
+      border-radius: 0.75rem;
+      padding: 0.78rem 0.95rem;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .vellara-input::placeholder {
+      color: #64748b;
+    }
+    .vellara-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.14);
+    }
+    .dev-input:focus {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
+
+    /* Segmented tabs */
+    .tab-btn {
+      transition: all 0.25s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(99, 102, 241, 0.22));
+      color: #ffffff;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 229, 255, 0.12);
+    }
+
+    /* Primary auth button */
+    .btn-cyber {
+      background: linear-gradient(135deg, #00e5ff 0%, #6366f1 100%);
+      color: #050814;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.22);
+    }
+    .btn-cyber:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 30px rgba(0, 229, 255, 0.32);
+    }
+    .btn-cyber:active {
+      transform: scale(0.98);
+    }
+
+    /* AI Robot Floating Widget */
+    .robot-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .robot-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      filter: drop-shadow(0 12px 24px rgba(0, 229, 255, 0.25));
+      transition: transform 0.2s ease;
+      animation: robotIdle 3.2s ease-in-out infinite;
+    }
+    .robot-btn:hover {
+      transform: scale(1.05);
+    }
+    .robot-btn.is-waving {
+      animation: robotBounce 0.65s ease;
+    }
+
+    @keyframes robotIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes robotBounce {
+      0% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-10px) scale(1.06); }
+      50% { transform: translateY(0) scale(0.98); }
+      75% { transform: translateY(-5px) scale(1.03); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* Robot arm waving animation */
+    #robot-right-arm {
+      transform-origin: 96px 76px;
+    }
+    .robot-btn.is-waving #robot-right-arm {
+      animation: armWave 0.9s ease-in-out 2;
+    }
+    @keyframes armWave {
+      0% { transform: rotate(0deg); }
+      20% { transform: rotate(-42deg); }
+      40% { transform: rotate(-18deg); }
+      60% { transform: rotate(-46deg); }
+      80% { transform: rotate(-18deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    /* Robot antenna pulse */
+    .antenna-light {
+      animation: antennaPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes antennaPulse {
+      0%, 100% { opacity: 1; r: 5.5; }
+      50% { opacity: 0.45; r: 4.2; }
+    }
+
+    /* Robot blinking eyes */
+    .robot-eye {
+      transform-origin: center;
+      animation: eyeBlink 4.2s infinite;
+    }
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    /* Speech bubble */
+    .robot-bubble {
+      width: min(310px, calc(100vw - 36px));
+      background: linear-gradient(160deg, #131826 0%, #0f1320 100%);
+      border: 1px solid rgba(0, 229, 255, 0.38);
+      border-radius: 1rem;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 229, 255, 0.14);
+      padding: 1rem;
+      transform-origin: bottom right;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .robot-bubble.hidden-bubble {
+      opacity: 0;
+      transform: translateY(12px) scale(0.92);
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Toast notification */
+    #toast-box {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      min-width: 260px;
+      max-width: calc(100vw - 32px);
+      transition: all 0.25s ease;
+    }
+
+    /* Hide scrollbar nicely */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0b10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252b3b;
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body class="bg-grid min-h-screen relative text-slate-100">
+  <!-- Ambient Background Orbs -->
+  <div class="orb orb-cyan"></div>
+  <div class="orb orb-indigo"></div>
+  <div class="orb orb-crimson"></div>
+
+  <!-- Toast Message Box -->
+  <div id="toast-box" class="hidden rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-md"></div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: LOGIN & REGISTER PAGE                             -->
+  <!-- ========================================================= -->
+  <section id="view-auth" class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="glass-panel w-full max-w-md rounded-2xl p-6 sm:p-8">
+      <!-- Brand Logo & Heading -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/35 flex items-center justify-center mb-3 shadow-lg shadow-cyan-500/10">
+          <!-- Geometric SVG Logo Mark -->
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z" stroke="url(#vlogoGrad)" stroke-width="2.4" fill="rgba(0,229,255,0.08)" />
+            <path d="M12.5 14L20 27.5L27.5 14" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="20" cy="14" r="2.2" fill="#6366f1" />
+            <defs>
+              <linearGradient id="vlogoGrad" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00e5ff" />
+                <stop offset="1" stop-color="#6366f1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-widest bg-gradient-to-r from-cyan-300 via-white to-indigo-300 bg-clip-text text-transparent">
+          VELLARA
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Portal Akses Selamat &amp; Pengurusan Peranti
+        </p>
+      </div>
+
+      <!-- Segmented Toggle Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 bg-[#0b0d14] p-1.5 rounded-xl border border-[#252b3b] mb-6">
+        <button id="tab-login" type="button" class="tab-btn active py-2.5 rounded-lg text-xs sm:text-sm font-bold tracking-wider text-slate-300">
+          LOG MASUK
+        </button>
+        <button id="tab-register" type="button" class="tab-btn py-2.5 rounded-lg text-xs sm:text-sm font-bold tracking-wider text-slate-400">
+          DAFTAR
+        </button>
+      </div>
+
+      <!-- Auth Alert Box -->
+      <div id="auth-alert" class="hidden mb-4 rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed"></div>
+
+      <!-- Login Form -->
+      <form id="form-login" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Username
+          </label>
+          <input id="login-username" type="text" class="vellara-input" placeholder="Masukkan username anda" required />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Kata Laluan
+          </label>
+          <input id="login-password" type="password" class="vellara-input" placeholder="Masukkan kata laluan" required />
+        </div>
+        <button type="submit" class="btn-cyber w-full py-3 rounded-xl text-sm uppercase mt-2">
+          LOG MASUK
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" class="hidden space-y-4" autocomplete="off">
+        <div>
+          <label for="reg-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Username Baru
+          </label>
+          <input id="reg-username" type="text" class="vellara-input" placeholder="Pilih username unik" required />
+        </div>
+        <div>
+          <label for="reg-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Kata Laluan
+          </label>
+          <input id="reg-password" type="password" class="vellara-input" placeholder="Cipta kata laluan" required />
+        </div>
+        <div>
+          <label for="reg-confirm" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Sahkan Kata Laluan
+          </label>
+          <input id="reg-confirm" type="password" class="vellara-input" placeholder="Ulang kata laluan" required />
+        </div>
+        <button type="submit" class="btn-cyber w-full py-3 rounded-xl text-sm uppercase mt-2">
+          DAFTAR AKAUN
+        </button>
+      </form>
+
+      <!-- Subtle footer note -->
+      <div class="mt-6 pt-4 border-t border-[#252b3b] flex items-center justify-between text-[11px] text-slate-500">
+        <span>ID Rawak Automatik</span>
+        <span>Perlindungan Aktif</span>
+      </div>
+    </div>
+
+    <!-- Interactive AI Robot Assistant (Bottom-Right Corner) -->
+    <div class="robot-container">
+      <!-- Speech Bubble Panel -->
+      <div id="robot-bubble" class="robot-bubble hidden-bubble">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span class="text-sm font-extrabold tracking-wide text-cyan-300">Pembantu AI VELLARA</span>
+          </div>
+          <button id="robot-close-btn" type="button" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+            Tutup
+          </button>
+        </div>
+        <div class="text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2">
+          <p class="text-base font-extrabold text-white tracking-wide">HAI!</p>
+          <p class="text-slate-300">Selamat datang ke sistem <span class="text-cyan-300 font-semibold">VELLARA</span>. Ikuti langkah ringkas ini untuk mula:</p>
+          <div class="bg-[#0b0e17] border border-[#252b3b] rounded-lg p-2.5 space-y-1.5 text-xs">
+            <p><strong class="text-cyan-300">1. Daftar Akaun:</strong> Tekan tab <em>DAFTAR</em>, isi Username, Kata Laluan dan Sahkan Kata Laluan. Anda akan mendapat ID rawak automatik.</p>
+            <p><strong class="text-indigo-300">2. Log Masuk:</strong> Pilih tab <em>LOG MASUK</em>, masukkan Username dan Kata Laluan anda, kemudian tekan butang <em>LOG MASUK</em>.</p>
+            <p><strong class="text-emerald-400">3. Selepas Masuk:</strong> Akaun anda akan dipaparkan bersama ID serta akses terus ke Camera Gate v18.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clickable 3D-Styled Inline SVG Robot -->
+      <button id="robot-trigger" type="button" class="robot-btn" aria-label="Buka pembantu AI VELLARA">
+        <svg width="112" height="122" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="metalHead" x1="25" y1="22" x2="95" y2="74" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#334155" />
+              <stop offset="0.45" stop-color="#1e293b" />
+              <stop offset="1" stop-color="#0f172a" />
+            </linearGradient>
+            <linearGradient id="metalBody" x1="32" y1="74" x2="88" y2="118" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#475569" />
+              <stop offset="0.5" stop-color="#1e293b" />
+              <stop offset="1" stop-color="#0b1120" />
+            </linearGradient>
+            <linearGradient id="visorGrad" x1="30" y1="36" x2="90" y2="62" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#020617" />
+              <stop offset="1" stop-color="#0f172a" />
+            </linearGradient>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop stop-color="#00e5ff" />
+              <stop offset="1" stop-color="#6366f1" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+              <stop stop-color="#000000" stop-opacity="0.55" />
+              <stop offset="1" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Ground shadow -->
+          <ellipse cx="60" cy="122" rx="34" ry="6" fill="url(#shadowGrad)" />
+
+          <!-- Antenna -->
+          <line x1="60" y1="24" x2="60" y2="12" stroke="#64748b" stroke-width="3.2" stroke-linecap="round" />
+          <circle class="antenna-light" cx="60" cy="10" r="5.5" fill="#00e5ff" />
+          <circle cx="60" cy="10" r="2.2" fill="#e0f2fe" />
+
+          <!-- Left Arm -->
+          <g id="robot-left-arm">
+            <rect x="14" y="76" width="14" height="28" rx="7" fill="url(#metalBody)" stroke="#475569" stroke-width="1.5" />
+            <circle cx="21" cy="105" r="5" fill="#334155" stroke="#00e5ff" stroke-width="1.2" />
+          </g>
+
+          <!-- Right Arm (Articulated for Waving) -->
+          <g id="robot-right-arm">
+            <rect x="92" y="76" width="14" height="28" rx="7" fill="url(#metalBody)" stroke="#475569" stroke-width="1.5" />
+            <circle cx="99" cy="105" r="5.5" fill="#334155" stroke="#00e5ff" stroke-width="1.4" />
+            <path d="M97 104 L99 101 L102 104" stroke="#00e5ff" stroke-width="1.2" stroke-linecap="round" />
+          </g>
+
+          <!-- Torso -->
+          <rect x="31" y="72" width="58" height="42" rx="16" fill="url(#metalBody)" stroke="#64748b" stroke-width="1.6" />
+          <!-- Core glow ring -->
+          <circle cx="60" cy="92" r="14" fill="url(#coreGlow)" opacity="0.55" />
+          <circle cx="60" cy="92" r="8.5" fill="#0f172a" stroke="#00e5ff" stroke-width="2" />
+          <circle cx="60" cy="92" r="4" fill="#00e5ff" />
+          <!-- Torso indicator lines -->
+          <rect x="40" y="104" width="10" height="3" rx="1.5" fill="#475569" />
+          <rect x="70" y="104" width="10" height="3" rx="1.5" fill="#475569" />
+
+          <!-- Head ear pods -->
+          <rect x="17" y="41" width="9" height="18" rx="4.5" fill="#1e293b" stroke="#00e5ff" stroke-width="1.4" />
+          <rect x="94" y="41" width="9" height="18" rx="4.5" fill="#1e293b" stroke="#00e5ff" stroke-width="1.4" />
+
+          <!-- Metallic Head -->
+          <rect x="24" y="24" width="72" height="48" rx="22" fill="url(#metalHead)" stroke="#94a3b8" stroke-width="1.8" />
+          <!-- Top glossy highlight -->
+          <path d="M38 29 C50 26, 70 26, 82 29" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Visor Screen -->
+          <rect x="33" y="34" width="54" height="28" rx="12" fill="url(#visorGrad)" stroke="#00e5ff" stroke-width="1.6" />
+
+          <!-- Animated Blinking Eyes -->
+          <g class="robot-eye">
+            <rect x="43" y="42" width="10" height="12" rx="5" fill="#00e5ff" />
+            <circle cx="46.5" cy="45" r="2" fill="#e0f2fe" />
+          </g>
+          <g class="robot-eye">
+            <rect x="67" y="42" width="10" height="12" rx="5" fill="#00e5ff" />
+            <circle cx="70.5" cy="45" r="2" fill="#e0f2fe" />
+          </g>
+
+          <!-- Subtle smile arc -->
+          <path d="M54 57 Q60 60 66 57" stroke="#00e5ff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.85" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: AUTHENTICATED MAIN VIEW (CAMERA GATE v18)         -->
+  <!-- ========================================================= -->
+  <section id="view-main" class="hidden relative z-10 min-h-screen p-4 sm:p-6">
+    <div class="max-w-xl mx-auto space-y-6">
+      <!-- Top Header Bar -->
+      <header class="bg-[#12151f] border border-[#252b3b] rounded-2xl p-4 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm sm:text-base font-extrabold tracking-wide text-white">
+            AKAUN: <span id="hdr-username" class="text-cyan-300">-</span>
+          </span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+            ID: <span id="hdr-id">-</span>
+          </span>
+          <span id="hdr-role-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-700/60 text-slate-200 border border-slate-600">
+            ROLE: <span id="hdr-role">-</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-open-dev" type="button" class="hidden text-xs font-bold px-3.5 py-2 rounded-lg bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/50 transition">
+            DEVELOPER PANEL
+          </button>
+          <button id="btn-logout" type="button" class="text-xs font-bold px-3.5 py-2 rounded-lg bg-[#1e2433] hover:bg-[#2a3245] text-slate-200 border border-[#323a4f] transition">
+            LOGOUT
+          </button>
+        </div>
+      </header>
+
+      <!-- CAMERA GATE v18 Section (Kept Intact) -->
+      <div class="pt-1">
+        <h2 class="text-center text-lg sm:text-xl font-extrabold tracking-widest text-white mb-4">
+          CAMERA GATE v18
+        </h2>
+
+        <div class="bg-[#12151f] border border-[#252b3b] rounded-2xl p-5 shadow-2xl space-y-4">
+          <p class="text-sm font-semibold text-slate-300">
+            Pilih peranan peranti ini
+          </p>
+
+          <div class="flex flex-col gap-3">
+            <button id="btn-fon-a" type="button" class="w-full sm:w-auto self-start bg-[#16a34a] hover:bg-[#15803d] text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-lg shadow-emerald-900/30 transition active:scale-[0.99]">
+              Saya Fon A (Jana Kod + Kawal)
+            </button>
+            <button id="btn-fon-b" type="button" class="w-full sm:w-auto self-start bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-lg shadow-blue-900/30 transition active:scale-[0.99]">
+              Saya Fon B (Pair + Stream Kamera)
+            </button>
+          </div>
+
+          <div class="bg-[#0b0d14] border border-[#252b3b] rounded-xl p-4 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-1">
+            <p><strong class="text-white">Fon A:</strong> jana kod, kawal kamera sendiri, akses kamera Fon B, Torchlight, dan Lock Device.</p>
+            <p><strong class="text-white">Fon B:</strong> masukkan kod, pair, stream kamera. Bila dikunci, skrin penuh PIN muncul — kamera tidak dipaparkan di Fon B.</p>
+          </div>
+
+          <!-- Lightweight Interactive Status Box (only visible after clicking Fon A / Fon B) -->
+          <div id="gate-modal" class="hidden rounded-xl border border-cyan-500/35 bg-[#0e1320] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="gate-modal-title" class="text-sm font-bold text-cyan-300">Status Peranti</span>
+              <button id="gate-modal-close" type="button" class="text-xs px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">
+                Tutup
+              </button>
+            </div>
+            <div id="gate-modal-body" class="text-xs sm:text-sm text-slate-300"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: DEVELOPER PANEL (SEPARATE FULL PAGE VIEW)         -->
+  <!-- ========================================================= -->
+  <section id="view-dev" class="hidden relative z-10 min-h-screen p-4 sm:p-6">
+    <div class="max-w-xl mx-auto space-y-5">
+      <!-- Top Navigation Bar -->
+      <div class="flex items-center justify-between gap-3">
+        <button id="btn-back-gate" type="button" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl bg-[#161a26] hover:bg-[#1e2433] text-slate-200 border border-[#252b3b] transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+          KEMBALI KE CAMERA GATE
+        </button>
+        <button id="btn-logout-dev" type="button" class="text-xs font-bold px-3.5 py-2.5 rounded-xl bg-[#1e2433] hover:bg-[#2a3245] text-slate-200 border border-[#323a4f] transition">
+          LOGOUT
+        </button>
+      </div>
+
+      <!-- Developer Panel Crimson-Bordered Card -->
+      <div class="dev-panel-card rounded-2xl p-5 sm:p-6 space-y-6">
+        <!-- Header with SVG Crown Icon -->
+        <div>
+          <div class="flex items-center gap-2.5">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M3 18L4.5 7L9.5 11L12 5L14.5 11L19.5 7L21 18H3Z" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round" />
+              <rect x="3" y="19" width="18" height="2" rx="1" fill="#fbbf24" />
+            </svg>
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-wide text-red-400">
+              DEVELOPER PANEL — VELLARA
+            </h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Pengurusan akaun dan role pengguna.
+          </p>
+        </div>
+
+        <!-- Inline Status Alert -->
+        <div id="dev-alert" class="hidden rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm"></div>
+
+        <!-- Section 1: BAN USERNAME -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-extrabold tracking-wider text-red-400 uppercase">
+            BAN USERNAME
+          </h3>
+          <input id="dev-ban-target" type="text" class="vellara-input dev-input" placeholder="Username atau ID pengguna" />
+          <input id="dev-ban-days" type="number" min="1" class="vellara-input dev-input" placeholder="Duration banned (hari)" />
+          <textarea id="dev-ban-reason" rows="3" class="vellara-input dev-input resize-none" placeholder="Alasan: tulis alasan ban sendiri"></textarea>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button id="btn-ban-user" type="button" class="px-5 py-2.5 rounded-lg bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs sm:text-sm font-bold tracking-wide transition">
+              BAN USER
+            </button>
+            <button id="btn-unban-user" type="button" class="px-5 py-2.5 rounded-lg bg-[#334155] hover:bg-[#475569] text-white text-xs sm:text-sm font-bold tracking-wide transition">
+              UNBAN USER
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-[#2a1d24]" />
+
+        <!-- Section 2: BERI ROLE -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-extrabold tracking-wider text-red-400 uppercase">
+            BERI ROLE
+          </h3>
+          <input id="dev-role-target" type="text" class="vellara-input dev-input" placeholder="Username atau ID pengguna" />
+          <select id="dev-role-select" class="vellara-input dev-input">
+            <option value="MEMBER">MEMBER</option>
+            <option value="VIP">VIP</option>
+            <option value="MODERATOR">MODERATOR</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="DEVELOPER">DEVELOPER</option>
+          </select>
+          <button id="btn-save-role" type="button" class="px-5 py-2.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs sm:text-sm font-bold tracking-wide transition">
+            SIMPAN ROLE
+          </button>
+        </div>
+
+        <hr class="border-[#2a1d24]" />
+
+        <!-- Registered Accounts Verification Table -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold tracking-wider uppercase text-slate-400">
+            Senarai Akaun Berdaftar
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-[#252b3b] bg-[#0b0d14]">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#12151f] text-slate-400 uppercase tracking-wider border-b border-[#252b3b]">
+                <tr>
+                  <th class="px-3 py-2.5">Username</th>
+                  <th class="px-3 py-2.5">ID</th>
+                  <th class="px-3 py-2.5">Role</th>
+                  <th class="px-3 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dev-users-tbody" class="divide-y divide-[#1e2433]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const STORAGE_USERS = 'vellara_users_v1';
+      const STORAGE_SESSION = 'vellara_session_v1';
+
+      // Ensure default Developer account exists
+      function loadUsers() {
+        let users = [];
+        try {
+          const raw = localStorage.getItem(STORAGE_USERS);
+          users = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          users = [];
+        }
+
+        const hasDev = users.some(u => u.username.toUpperCase() === 'VELLARA');
+        if (!hasDev) {
+          users.unshift({
+            username: 'VELLARA',
+            password: '444',
+            id: '1',
+            role: 'DEVELOPER',
+            banned: false,
+            banDays: 0,
+            banReason: ''
+          });
+          saveUsers(users);
+        }
+        return users;
+      }
+
+      function saveUsers(users) {
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+      }
+
+      function getSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SESSION);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setSession(userObj) {
+        if (!userObj) {
+          localStorage.removeItem(STORAGE_SESSION);
+        } else {
+          localStorage.setItem(STORAGE_SESSION, JSON.stringify({ username: userObj.username, id: userObj.id }));
+        }
+      }
+
+      function generateRandomId(users) {
+        let id = '';
+        let exists = true;
+        while (exists) {
+          id = String(Math.floor(10000 + Math.random() * 90000));
+          exists = users.some(u => String(u.id) === id);
+        }
+        return id;
+      }
+
+      function findUserByUsernameOrId(users, target) {
+        const clean = target.trim();
+        if (!clean) return null;
+        return users.find(
+          u => u.username.toLowerCase() === clean.toLowerCase() || String(u.id) === clean
+        ) || null;
+      }
+
+      // Toast helper
+      const toastBox = document.getElementById('toast-box');
+      let toastTimer = null;
+      function showToast(msg, type) {
+        clearTimeout(toastTimer);
+        toastBox.textContent = msg;
+        toastBox.className = 'rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-md fixed top-4 left-1/2 -translate-x-1/2 z-[100] min-w-[260px] max-w-[calc(100vw-32px)] text-center';
+        if (type === 'error') {
+          toastBox.classList.add('bg-red-950/90', 'border-red-500/60', 'text-red-200');
+        } else {
+          toastBox.classList.add('bg-emerald-950/90', 'border-emerald-500/60', 'text-emerald-200');
+        }
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add('hidden');
+        }, 3200);
+      }
+
+      function showBoxAlert(el, msg, type) {
+        el.textContent = msg;
+        el.className = 'rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed';
+        if (type === 'error') {
+          el.classList.add('bg-red-950/60', 'border-red-500/50', 'text-red-200');
+        } else {
+          el.classList.add('bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-200');
+        }
+        el.classList.remove('hidden');
+      }
+
+      function hideBoxAlert(el) {
+        el.classList.add('hidden');
+      }
+
+      // Views
+      const viewAuth = document.getElementById('view-auth');
+      const viewMain = document.getElementById('view-main');
+      const viewDev = document.getElementById('view-dev');
+
+      function showView(name) {
+        viewAuth.classList.add('hidden');
+        viewMain.classList.add('hidden');
+        viewDev.classList.add('hidden');
+        if (name === 'auth') viewAuth.classList.remove('hidden');
+        if (name === 'main') viewMain.classList.remove('hidden');
+        if (name === 'dev') viewDev.classList.remove('hidden');
+      }
+
+      // Auth tabs
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const formLogin = document.getElementById('form-login');
+      const formRegister = document.getElementById('form-register');
+      const authAlert = document.getElementById('auth-alert');
+
+      tabLogin.addEventListener('click', () => {
+        tabLogin.classList.add('active', 'text-white');
+        tabLogin.classList.remove('text-slate-400');
+        tabRegister.classList.remove('active', 'text-white');
+        tabRegister.classList.add('text-slate-400');
+        formLogin.classList.remove('hidden');
+        formRegister.classList.add('hidden');
+        hideBoxAlert(authAlert);
+      });
+
+      tabRegister.addEventListener('click', () => {
+        tabRegister.classList.add('active', 'text-white');
+        tabRegister.classList.remove('text-slate-400');
+        tabLogin.classList.remove('active', 'text-white');
+        tabLogin.classList.add('text-slate-400');
+        formRegister.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+        hideBoxAlert(authAlert);
+      });
+
+      // Render main authenticated header
+      function renderMainHeader(user) {
+        document.getElementById('hdr-username').textContent = user.username;
+        document.getElementById('hdr-id').textContent = user.id;
+        document.getElementById('hdr-role').textContent = user.role;
+
+        const devBtn = document.getElementById('btn-open-dev');
+        if (user.role === 'DEVELOPER') {
+          devBtn.classList.remove('hidden');
+        } else {
+          devBtn.classList.add('hidden');
+        }
+      }
+
+      // Render Developer Panel table
+      function renderUsersTable() {
+        const users = loadUsers();
+        const tbody = document.getElementById('dev-users-tbody');
+        tbody.innerHTML = '';
+
+        users.forEach(u => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#141926] transition';
+
+          const statusHtml = u.banned
+            ? `<span class="inline-block px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 font-semibold">Banned (${u.banDays}h)</span>`
+            : `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">Aktif</span>`;
+
+          tr.innerHTML = `
+            <td class="px-3 py-2.5 font-semibold text-white">${escapeHtml(u.username)}</td>
+            <td class="px-3 py-2.5 font-mono text-cyan-300">${escapeHtml(String(u.id))}</td>
+            <td class="px-3 py-2.5 text-slate-300 font-semibold">${escapeHtml(u.role)}</td>
+            <td class="px-3 py-2.5">${statusHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Login handler
+      formLogin.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideBoxAlert(authAlert);
+
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        const users = loadUsers();
+        const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+
+        if (!user || user.password !== password) {
+          showBoxAlert(authAlert, 'Username atau kata laluan tidak sah. Sila cuba lagi.', 'error');
+          return;
+        }
+
+        if (user.banned) {
+          const reasonText = user.banReason ? user.banReason : 'Melanggar peraturan sistem.';
+          showBoxAlert(
+            authAlert,
+            `Akaun anda telah disekat (BANNED) selama ${user.banDays} hari. Alasan: ${reasonText}`,
+            'error'
+          );
+          return;
+        }
+
+        setSession(user);
+        renderMainHeader(user);
+        showView('main');
+        showToast(`Selamat datang, ${user.username}! ID anda: ${user.id}`, 'success');
+      });
+
+      // Register handler
+      formRegister.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideBoxAlert(authAlert);
+
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const confirm = document.getElementById('reg-confirm').value;
+
+        if (username.length < 3) {
+          showBoxAlert(authAlert, 'Username mestilah sekurang-kurangnya 3 aksara.', 'error');
+          return;
+        }
+        if (password.length < 3) {
+          showBoxAlert(authAlert, 'Kata laluan mestilah sekurang-kurangnya 3 aksara.', 'error');
+          return;
+        }
+        if (password !== confirm) {
+          showBoxAlert(authAlert, 'Sahkan kata laluan tidak sepadan.', 'error');
+          return;
+        }
+
+        const users = loadUsers();
+        const exists = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+        if (exists) {
+          showBoxAlert(authAlert, 'Username ini sudah berdaftar. Sila pilih username lain.', 'error');
+          return;
+        }
+
+        const newUser = {
+          username: username,
+          password: password,
+          id: generateRandomId(users),
+          role: 'MEMBER',
+          banned: false,
+          banDays: 0,
+          banReason: ''
+        };
+
+        users.push(newUser);
+        saveUsers(users);
+        setSession(newUser);
+        renderMainHeader(newUser);
+        showView('main');
+        showToast(`Pendaftaran berjaya! ID rawak anda ialah ${newUser.id}`, 'success');
+      });
+
+      // Logout handlers
+      function doLogout() {
+        setSession(null);
+        document.getElementById('form-login').reset();
+        document.getElementById('form-register').reset();
+        hideBoxAlert(authAlert);
+        showView('auth');
+        showToast('Anda telah log keluar dengan selamat.', 'success');
+      }
+      document.getElementById('btn-logout').addEventListener('click', doLogout);
+      document.getElementById('btn-logout-dev').addEventListener('click', doLogout);
+
+      // Navigation to Developer Panel & back
+      document.getElementById('btn-open-dev').addEventListener('click', () => {
+        hideBoxAlert(document.getElementById('dev-alert'));
+        renderUsersTable();
+        showView('dev');
+      });
+
+      document.getElementById('btn-back-gate').addEventListener('click', () => {
+        showView('main');
+      });
+
+      // Developer Panel: Ban User
+      const devAlert = document.getElementById('dev-alert');
+      document.getElementById('btn-ban-user').addEventListener('click', () => {
+        const target = document.getElementById('dev-ban-target').value.trim();
+        const days = parseInt(document.getElementById('dev-ban-days').value, 10) || 1;
+        const reason = document.getElementById('dev-ban-reason').value.trim();
+
+        if (!target) {
+          showBoxAlert(devAlert, 'Sila masukkan Username atau ID pengguna untuk disekat.', 'error');
+          return;
+        }
+
+        const users = loadUsers();
+        const user = findUserByUsernameOrId(users, target);
+        if (!user) {
+          showBoxAlert(devAlert, `Pengguna "${target}" tidak ditemui.`, 'error');
+          return;
+        }
+        if (user.username.toUpperCase() === 'VELLARA' && user.id === '1') {
+          showBoxAlert(devAlert, 'Akaun utama Developer tidak boleh disekat.', 'error');
+          return;
+        }
+
+        user.banned = true;
+        user.banDays = days;
+        user.banReason = reason || 'Tiada alasan dinyatakan.';
+        saveUsers(users);
+        renderUsersTable();
+        showBoxAlert(devAlert, `Pengguna ${user.username} (ID: ${user.id}) telah disekat selama ${days} hari.`, 'success');
+        showToast(`Berjaya ban ${user.username}.`, 'success');
+      });
+
+      // Developer Panel: Unban User
+      document.getElementById('btn-unban-user').addEventListener('click', () => {
+        const target = document.getElementById('dev-ban-target').value.trim();
+        if (!target) {
+          showBoxAlert(devAlert, 'Sila masukkan Username atau ID pengguna untuk unban.', 'error');
+          return;
+        }
+
+        const users = loadUsers();
+        const user = findUserByUsernameOrId(users, target);
+        if (!user) {
+          showBoxAlert(devAlert, `Pengguna "${target}" tidak ditemui.`, 'error');
+          return;
+        }
+
+        user.banned = false;
+        user.banDays = 0;
+        user.banReason = '';
+        saveUsers(users);
+        renderUsersTable();
+        showBoxAlert(devAlert, `Sekatan untuk ${user.username} (ID: ${user.id}) telah dibatalkan.`, 'success');
+        showToast(`Berjaya unban ${user.username}.`, 'success');
+      });
+
+      // Developer Panel: Save Role
+      document.getElementById('btn-save-role').addEventListener('click', () => {
+        const target = document.getElementById('dev-role-target').value.trim();
+        const newRole = document.getElementById('dev-role-select').value;
+
+        if (!target) {
+          showBoxAlert(devAlert, 'Sila masukkan Username atau ID pengguna.', 'error');
+          return;
+        }
+
+        const users = loadUsers();
+        const user = findUserByUsernameOrId(users, target);
+        if (!user) {
+          showBoxAlert(devAlert, `Pengguna "${target}" tidak ditemui.`, 'error');
+          return;
+        }
+
+        user.role = newRole;
+        saveUsers(users);
+        renderUsersTable();
+
+        const session = getSession();
+        if (session && session.username === user.username) {
+          renderMainHeader(user);
+        }
+
+        showBoxAlert(devAlert, `Role untuk ${user.username} (ID: ${user.id}) telah dikemas kini kepada ${newRole}.`, 'success');
+        showToast(`Role ${user.username} ditukar ke ${newRole}.`, 'success');
+      });
+
+      // Camera Gate v18 interactive mock status box
+      const gateModal = document.getElementById('gate-modal');
+      const gateTitle = document.getElementById('gate-modal-title');
+      const gateBody = document.getElementById('gate-modal-body');
+
+      document.getElementById('btn-fon-a').addEventListener('click', () => {
+        const code = Math.floor(100000 + Math.random() * 900000);
+        gateTitle.textContent = 'Mod Fon A — Jana Kod & Kawal';
+        gateBody.innerHTML = `
+          <p class="mb-2">Kod pasangan anda sedia digunakan oleh Fon B:</p>
+          <div class="font-mono text-xl font-extrabold tracking-widest text-emerald-400 bg-[#07090f] border border-emerald-500/30 rounded-lg py-2.5 text-center">${code}</div>
+          <p class="text-[11px] text-slate-400 mt-2">Sedia untuk kawal kamera, Torchlight, dan Lock Device.</p>
+        `;
+        gateModal.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-fon-b').addEventListener('click', () => {
+        gateTitle.textContent = 'Mod Fon B — Pair & Stream Kamera';
+        gateBody.innerHTML = `
+          <p class="mb-2">Masukkan kod 6 digit daripada Fon A untuk memulakan sambungan:</p>
+          <div class="flex gap-2">
+            <input id="pair-code-input" type="text" maxlength="6" class="vellara-input text-center font-mono tracking-widest" placeholder="000000" />
+            <button id="pair-confirm-btn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0">PAIR</button>
+          </div>
+        `;
+        gateModal.classList.remove('hidden');
+        document.getElementById('pair-confirm-btn').addEventListener('click', () => {
+          const val = document.getElementById('pair-code-input').value.trim();
+          if (val.length < 4) {
+            showToast('Sila masukkan kod pasangan yang sah.', 'error');
+            return;
+          }
+          showToast(`Permintaan sambungan kod ${val} dihantar.`, 'success');
+        });
+      });
+
+      document.getElementById('gate-modal-close').addEventListener('click', () => {
+        gateModal.classList.add('hidden');
+      });
+
+      // AI Robot Assistant interaction
+      const robotTrigger = document.getElementById('robot-trigger');
+      const robotBubble = document.getElementById('robot-bubble');
+      const robotCloseBtn = document.getElementById('robot-close-btn');
+
+      robotTrigger.addEventListener('click', () => {
+        // Trigger lively waving animation
+        robotTrigger.classList.remove('is-waving');
+        void robotTrigger.offsetWidth;
+        robotTrigger.classList.add('is-waving');
+
+        // Toggle speech bubble
+        robotBubble.classList.toggle('hidden-bubble');
+      });
+
+      robotCloseBtn.addEventListener('click', () => {
+        robotBubble.classList.add('hidden-bubble');
+      });
+
+      // Initialize app on load
+      const existingSession = getSession();
+      if (existingSession) {
+        const users = loadUsers();
+        const found = users.find(u => u.username === existingSession.username && !u.banned);
+        if (found) {
+          renderMainHeader(found);
+          showView('main');
+          return;
+        }
+      }
+      showView('auth');
+    })();
+  </script>
 </body>
 </html>
+```
